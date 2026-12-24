@@ -58,6 +58,7 @@
 | `SELF_GUEST_PUBLISH` | `space.env` | 关 | `on` = 免登录就能发布。见 [identity.md](identity.md) |
 | `SELF_WORKSPACE_ID` | `space.env` | 空 | 指定一个已有的工作区作为实例的工作区。指定的不存在时谁也登不进来 |
 | `SELF_WORKSPACE_NAME` | `space.env` | `团队空间` | 管理员登录建出来的工作区叫什么，最长 64 个字符 |
+| `SELF_TERMS_URL`、`SELF_PRIVACY_URL`、`SELF_AUP_URL`、`SELF_COMPLAINT_URL` | `space.env` | 空 | 你自己的用户协议、隐私政策、使用规范、举报与投诉规则的地址（`http` 或 `https` 的完整地址）。写了，`/terms`、`/privacy`、`/aup`、`/complaint` 就跳过去；没写，那一页是一段说明：这是自托管实例，运营方还没提供这份文件。写得不对的会被忽略，启动日志里有提示。这四个地址从不显示活页托管版的条款 |
 | `SAMPLE_SEED` | `space.env` | `1` | `0` = 不放示例页 |
 | `REVIEW_LOGIN_USER`、`REVIEW_LOGIN_PASSWORD_HASH`、`REVIEW_LOGIN_EXTRA_ACCOUNTS` | `space.env` | 空 | 没有身份源时的临时账号密码 |
 
@@ -106,7 +107,7 @@
 | `B2B_SCAN_MODE` | `space.env` | `shadow` | 应用自带的关键词规则：`shadow` 只记录，`enforce` 会拦 |
 | `AI_GATEWAY_BASE`、`AI_GATEWAY_KEY` | `space.env` | 空 | OpenAI 兼容的网关。两项都写才有 AI 功能 |
 | `AI_GATEWAY_TIMEOUT_MS` | `space.env` | `8000` | 等网关多久，1000 到 120000 |
-| `QUOTA_MODE` | `space.env` | `enforce` | `shadow` = 用量上限只记录不拦。见 [sizing.md](sizing.md) |
+| `QUOTA_MODE` | `space.env` | 空 | 空 = 存储总量等托管版的套餐上限只记录不拦，链接数上限照拦；`enforce` = 都拦；`shadow` = 都只记录。见 [sizing.md](sizing.md) |
 | `SPACE_PLAN_LIMITS` | `space.env` | 关 | 托管版的套餐限制，保持关闭 |
 
 ## 运行参数

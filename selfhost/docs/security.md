@@ -35,7 +35,7 @@
 - [ ] **自托管缺省不审核任何内容**，发布就生效。内容是否合法合规由你负责，页面公开时尤其要注意。
 - [ ] 要自动审核，就接一家云厂商（`MODERATION_BACKEND`）。这会把内容发给厂商，并且要求入口在公网上能打开。
 - [ ] 有人定期看举报。应用不会主动通知，见 [maintenance.md](maintenance.md)。
-- [ ] 准备了自己的用户条款和隐私说明。`/terms`、`/privacy`、`/aup`、`/complaint` 这几页的正文仍是托管版的，不适用于你的实例，建议在代理上拦掉或跳转到你自己的页面。
+- [ ] 准备了自己的用户条款和隐私说明，并把地址写进 `SELF_TERMS_URL`、`SELF_PRIVACY_URL`、`SELF_AUP_URL`、`SELF_COMPLAINT_URL`（见 [configuration.md](configuration.md)）。写了之后 `/terms`、`/privacy`、`/aup`、`/complaint` 会跳到你的页面；没写时这四页只有一段说明，告诉读者这是自托管实例、请联系管理员。活页托管版的条款不会出现在你的实例上。
 
 ## 主机与数据
 

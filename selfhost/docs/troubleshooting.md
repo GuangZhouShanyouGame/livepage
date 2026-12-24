@@ -16,6 +16,7 @@ node selfhost/lp.mjs doctor --base <SITE_URL> --token-file selfhost/.lp/owner-to
 |---|---|---|
 | `target` | 地址写错，或写成了托管版的地址 | 改 `--base` |
 | `health` | `/healthz` 不是 200 | 看下面「起不来」。报证书错误就查证书 |
+| `ready` | `/readyz` 回 503：进程活着，但连不上数据库或 Redis。后面的检查不再跑 | 结果里写着是哪一个（`not ready: database` 或 `not ready: redis`）。查那个服务和 `DATABASE_URL`、`REDIS_URL`；S 上看 `docker compose ps` 和 `docker compose logs mysql redis space` |
 | `version` | 上传助手太旧，或代理删掉了响应头 | 更新部署文件，或从 `<SITE_URL>/cli/space.mjs` 下载 |
 | `self-profile` | 只是信息：不是本机盘存储时看不出来 | 不用处理 |
 | `tls` | 在非本机地址上用明文 HTTP | 配证书 |
@@ -40,9 +41,9 @@ node selfhost/lp.mjs doctor --base <SITE_URL> --token-file selfhost/.lp/owner-to
 
 | 看什么 | 怎么看 |
 |---|---|
-| 进程活着 | `GET /healthz` 回 200，适合负载均衡。它**不检查数据库**，数据库断了它也是 200 |
-| 数据库连得上 | 在服务器本机上 `curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8092/healthz/schema`：200 正常，503 是读不到数据库。经过代理访问会回 404 |
-| 容器状态 | `docker compose ps`，三个都应是 healthy |
+| 进程活着 | `GET /healthz` 回 200，适合负载均衡的存活检查。它**不检查数据库**，数据库断了它也是 200 |
+| 能不能用 | `GET /readyz`：200 是数据库和 Redis 都连得上；503 是至少一个连不上，回包是 `not ready: database`、`not ready: redis` 或两个都列。每个最多等 2 秒。回包不带地址和账号，具体报错在应用日志里以 `[readyz]` 开头的行 |
+| 容器状态 | `docker compose ps`，三个都应是 healthy。`space` 的 healthy 指 `/readyz` 通过：数据库或 Redis 断开时它会变成 unhealthy，恢复后自己变回来，容器不会因此重启 |
 | 磁盘 | 宿主机的 `df -h`。满了会先表现为上传失败，然后是 MySQL 停写 |
 | 证书 | 入口域和内容域两张的到期时间 |
 | 备份 | 最近一份的时间和大小 |
@@ -91,7 +92,7 @@ S 用的是 Docker 缺省的日志驱动，不会自动轮转。请在 Docker �
 
 **一个人输错密码，大家都被锁。** `TRUSTED_PROXY_CIDRS` 没配。
 
-**上传大文件失败。** 依次查：代理的请求体上限和超时、`STORAGE_FS_MAX_PUT_BYTES`、磁盘空间。返回 `quota_exceeded` 是到了内置上限，见 [sizing.md](sizing.md)。
+**上传大文件失败。** 依次查：代理的请求体上限和超时、`STORAGE_FS_MAX_PUT_BYTES`、磁盘空间。返回 `invalid_files` 是超过了一次发布的大小上限；返回 `quota_exceeded` 是写了 `QUOTA_MODE=enforce` 并且到了存储总量上限。见 [sizing.md](sizing.md)。
 
 **PPTX、Word、压缩包传不上去。** 自托管不带转换服务，这些格式不支持。先导出成 PDF。
 

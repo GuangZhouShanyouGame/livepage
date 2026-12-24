@@ -697,6 +697,17 @@ export const runDoctor = async (ctx, o) => {
   if (hz.status !== 200) { add(check("health", "fail", hz.status ? `GET /healthz → ${hz.status}` : `GET /healthz: ${hz.error}`, { kind: "config", hint: hz.error && /CERT|SSL|TLS/i.test(String(hz.error)) ? "the TLS certificate is not valid for this name" : "is the service running and the URL right? (compose: docker compose ps / logs space)" })); return done(); }
   add(check("health", "pass", "GET /healthz → 200", { kind: "config" }));
 
+  // 1b) readiness: /healthz only says the process is alive; /readyz also says whether it can reach its database and Redis
+  //     (503 "not ready: database" / "not ready: redis"). Versions before that check answer 200 here whenever the process is up.
+  const rz = await req(`${B}/readyz`);
+  if (rz.status === 503) {
+    const said = rz.text.split("\n")[0].replace(/[^\x20-\x7e]/g, "").slice(0, 80);
+    add(check("ready", "fail", `GET /readyz → 503${said ? ` (${said})` : ""}`, { kind: "config", hint: "the app is running but cannot reach its database or Redis: check those services and DATABASE_URL / REDIS_URL (compose: docker compose ps / logs mysql redis space)" }));
+    return done();
+  }
+  if (rz.status === 200) add(check("ready", "pass", "GET /readyz → 200", { kind: "config" }));
+  else add(check("ready", "info", `GET /readyz → ${rz.status || rz.error}: no readiness answer here (a proxy may not forward this path); /healthz is up`, { kind: "config" }));
+
   // 2) version / API compatibility (the server publishes the CLI protocol range on every /api response)
   const me0 = await req(`${B}/api/me`);
   const latest = Number(me0.headers.get("x-space-cli-latest") || 0), min = Number(me0.headers.get("x-space-cli-min") || 0);
