@@ -1,151 +1,151 @@
 <p align="center">
-  <a href="https://getlivepage.com"><img src="assets/logo.svg" width="84" height="84" alt="LivePage logo"></a>
+  <a href="https://getlivepage.com"><img src="assets/logo.svg" width="84" height="84" alt="活页 LivePage 标识"></a>
 </p>
 
-<h1 align="center">LivePage</h1>
+<h1 align="center">活页 LivePage</h1>
 
 <p align="center">
-  <b>The publish button for AI agents.</b><br>
-  Open formats, a zero-dependency command line and a self-hosted kit.
-</p>
-
-<p align="center">
-  <a href="https://getlivepage.com">Website</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="selfhost/docs/README.md">Admin docs</a> ·
-  <a href="docs/lpz-format.md">Archive format</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <b>给 AI Agent 用的发布按钮。</b><br>
+  公开的格式、零依赖的命令行、自托管套件。
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2F422F" alt="License: Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-A3BC89" alt="Node.js 20 or later">
-  <img src="https://img.shields.io/badge/CLI-zero%20dependencies-2F422F" alt="CLI has zero dependencies">
+  <a href="https://getlivepage.com">官网</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="selfhost/docs/README.md">管理员文档</a> ·
+  <a href="docs/lpz-format.md">归档格式</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2F422F" alt="许可：Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-A3BC89" alt="需要 Node.js 20 或以上">
+  <img src="https://img.shields.io/badge/CLI-zero%20dependencies-2F422F" alt="命令行零依赖">
 </p>
 
 ---
 
-LivePage is the publish button for AI agents. It takes the pages, reports and documents an agent produces, gives each one a stable link that keeps working as the content is updated, and collects what readers send back: form submissions, comments, table rows.
+活页是给 AI Agent 用的发布按钮。Agent 做好的网页、报告、文档，经它变成一个固定链接，内容更新后链接不变；读者提交的表单、留言、表格数据也由它收回来。
 
-This repository is the **self-hosted kit**: everything you need to run your own LivePage instance, plus the command line tool and the open formats. You can also use it without running anything, to open and verify a LivePage archive on your own machine.
+本仓库是**自托管套件**：运行你自己的活页实例所需的全部文件，加上命令行工具和公开的格式。不运行任何服务也能用它，比如在自己电脑上打开、核对一份活页归档。
 
-> **Project status**
+> **项目现状**
 >
-> - **No public server image yet.** This repository does not contain the server source, so it cannot build the image. Until a public image is released, you need an image reference from us to run an instance. The command line tool and the archive tools work today without one.
-> - **The Alibaba Cloud module has not been applied to a real account yet.** It has passed static validation and mock-provider tests only. Treat a first run as a test.
-> - **The administrator documentation is in Chinese**, with an English summary at the top of the index.
+> - **还没有公开的服务端镜像。** 本仓库不含服务端源码，不能构建镜像。公开镜像发布之前，要运行实例需要先向我们取得镜像地址：在[企业版页面](https://getlivepage.com/enterprise)提交「预约开通」，场景选「私有化部署」。命令行工具和归档工具现在就能用，不需要镜像。
+> - **阿里云模块还没有在真实账号上执行过。** 它只通过了静态校验和模拟 provider 的测试，第一次使用请当作测试。
+> - **IT 管理员文档目前是中文的**，索引页开头有英文摘要。
 
-## What you can do with it
+## 能用它做什么
 
-- **Run your own instance.** One application container, MySQL 8 and Redis 7, on a single machine with Docker Compose or on Alibaba Cloud with the Terraform module. Sign-in goes through your own OIDC identity provider.
-- **Publish from an agent or the terminal.** Pages, PDFs and Markdown become links with versions, private / passcode / public visibility, data tables, comments and reader submissions.
-- **Take your data with you.** Export a page, a folder or the whole workspace as a `.lpz` archive, and import it into another instance. The format is documented and has JSON Schemas.
-- **Open an archive with nothing but Node.js.** `verify` and `view` need no account, no network and no running service.
-- **Preview locally.** `serve` runs a page directory on your machine under the same content security policy and data rules as a published page.
+- **运行自己的实例。** 一个应用容器加 MySQL 8 和 Redis 7，用 Docker Compose 装在一台机器上，或用 Terraform 模块装到阿里云。登录走你自己的 OIDC 身份源。
+- **从 Agent 或终端发布。** 网页、PDF、Markdown 变成链接，带版本记录、私密 / 口令 / 公开三种可见范围、数据表、留言和读者提交。
+- **数据随时带走。** 把一页、一个文件夹或整个工作区导出成 `.lpz` 归档，再导入另一个实例。格式有文档，也有 JSON Schema。
+- **只用 Node.js 就能打开归档。** `verify` 和 `view` 不要账号、不联网、不需要任何服务在运行。
+- **本地预览。** `serve` 把一个页面目录在本机跑起来，内容安全策略和数据读写规则与发布后一致。
 
-## Quick start
+## 快速开始
 
-### Open an archive (no instance needed)
+### 打开一份归档（不需要实例）
 
-Needs Node.js 20 or later. Nothing to install.
+需要 Node.js 20 或以上，不用安装任何东西。
 
 ```bash
-node cli/space-cli.mjs verify my-pages.lpz     # is it complete and unmodified? what is inside?
-node cli/space-cli.mjs view   my-pages.lpz     # browse every page and version, read-only, offline
+node cli/space-cli.mjs verify my-pages.lpz     # 完整吗、被改过吗、里面有什么
+node cli/space-cli.mjs view   my-pages.lpz     # 只读、离线地看每一页的每一版
 ```
 
-Archives may come from someone else. Both commands treat the file as untrusted input; [`docs/lpz-view.md`](docs/lpz-view.md) explains exactly what is and is not contained.
+归档可能是别人给的。这两条命令都把文件当作不可信的输入，具体守到哪一步、哪些守不住，见 [`docs/lpz-view.md`](docs/lpz-view.md)。
 
-### Preview a page directory locally
+### 本地预览一个页面目录
 
 ```bash
 node cli/space-cli.mjs serve ./my-page         # http://localhost:8787
 ```
 
-See [`docs/local-runtime.md`](docs/local-runtime.md) for what matches production and what is a stand-in.
+哪些与线上完全一样、哪些是替身，见 [`docs/local-runtime.md`](docs/local-runtime.md)。
 
-### Run an instance
+### 运行一个实例
 
-Needs Docker Engine 24+, Compose v2.24+, Node.js 20+ and an image reference (see *Project status*).
-
-```bash
-node selfhost/lp.mjs deploy plan  --image <image>          # checks only, changes nothing
-node selfhost/lp.mjs deploy apply --image <image> --yes    # installs, starts, runs the self-check
-node selfhost/lp.mjs doctor                                # health report at any time
-```
-
-Then open `http://localhost:8092`. For a real domain, single sign-on, backups and upgrades, follow the [administrator documentation](selfhost/docs/README.md). If you are a coding agent, read [`selfhost/SKILL.md`](selfhost/SKILL.md) first.
-
-Commands without `--image`, or with `--build`, need the server source and do not work from this repository.
-
-### Publish to your instance
+需要 Docker Engine 24+、Compose v2.24+、Node.js 20+，以及一个镜像地址（见上面的「项目现状」）。
 
 ```bash
-node cli/space-cli.mjs push ./my-page --proposal <page id> --token <token> --base https://pages.example.com
+node selfhost/lp.mjs deploy plan  --image <镜像>          # 只检查，不改任何东西
+node selfhost/lp.mjs deploy apply --image <镜像> --yes    # 安装、启动、自检
+node selfhost/lp.mjs doctor                               # 随时出一份健康报告
 ```
 
-Without `--base` (or the `SPACE_BASE` environment variable) the command line talks to the hosted service, not to your instance.
+然后打开 `http://localhost:8092`。要用正式域名、接企业账号、做备份和升级，照着 [IT 管理员文档](selfhost/docs/README.md) 做。如果你是 Coding Agent，先读 [`selfhost/SKILL.md`](selfhost/SKILL.md)。
 
-## How an instance is put together
+不带 `--image` 或带 `--build` 的命令需要服务端源码，在本仓库里不能用。
+
+### 发布到自己的实例
+
+```bash
+node cli/space-cli.mjs push ./my-page --proposal <页面 id> --token <令牌> --base https://pages.example.com
+```
+
+不写 `--base`（也没设环境变量 `SPACE_BASE`）时，命令行连的是托管版，不是你的实例。
+
+## 一个实例的组成
 
 ```text
- Author's agent / CLI ─┐
- Author's browser ─────┼─ HTTPS ─> reverse proxy or load balancer ─ HTTP 8092 ─> LivePage app ─┬─> MySQL
- Reader's browser ─────┘           (TLS ends here)                                             ├─> Redis
-                                                                                              ├─> files (local volume / S3 / OSS)
-                                                                                              └─> your OIDC identity provider
+ 作者的 Agent / CLI ─┐
+ 作者的浏览器 ───────┼─ HTTPS ─> 反向代理或负载均衡 ─ HTTP 8092 ─> 活页应用 ─┬─> MySQL
+ 读者的浏览器 ───────┘           （TLS 在这里终止）                          ├─> Redis
+                                                                            ├─> 文件（本机卷 / S3 / OSS）
+                                                                            └─> 你的 OIDC 身份源
 ```
 
-One instance holds one workspace. Everyone who signs in through your identity provider joins it. More detail, including which data leaves your network, is in [`selfhost/docs/architecture.md`](selfhost/docs/architecture.md).
+一个实例只有一个工作区，经你的身份源登录的人都进这一个。更多细节（包括哪些数据会离开你的内网）见 [`selfhost/docs/architecture.md`](selfhost/docs/architecture.md)。
 
-## Editions
+## 版本对比
 
-All three run the same application image.
+三种形态用的是同一个应用镜像。
 
-| | Hosted | Self-hosted (community, free) | Enterprise private deployment |
+| | 托管版 | 自托管（社区版，免费） | 企业私有部署 |
 |---|---|---|---|
-| Who runs it | LivePage | You | You, with contracted support |
-| Workspaces | Many | One | Many, centrally managed |
-| Editors | By plan | Unlimited | By contract |
-| Sign-in | WeChat and others | One OIDC identity provider | Adds SAML and SCIM |
-| Publishing, versions, collaboration, data tables, comments, archives | Yes | Yes | Yes |
-| Audit export | No | No | Yes |
-| High availability, offline install, long-term support releases | n/a | No | Yes |
+| 谁来运行 | 活页 | 你 | 你，按合同支持 |
+| 工作区 | 多个 | 一个 | 多个，统一管理 |
+| 可编辑的人数 | 按套餐 | 不限 | 按合同 |
+| 登录 | 微信等 | 一个 OIDC 身份源 | 另有 SAML、SCIM |
+| 发布、版本、协作、数据表、留言、归档 | 有 | 有 | 有 |
+| 审计导出 | 无 | 无 | 有 |
+| 高可用、离线安装、长期支持版本 | 不适用 | 无 | 有 |
 
-The self-hosted edition leaves out what depends on the hosted operator's services (WeChat sign-in and push, the mini program, payments, SMS, CDN purge), and it does not ship the conversion service for PPTX, Word and zip uploads (PDF works). Content moderation and AI features are off by default and can be connected to your own providers. The full list is in [`selfhost/docs/editions.md`](selfhost/docs/editions.md).
+自托管里没有依赖托管方服务的功能（微信登录与推送、小程序、支付、短信、CDN 刷新），也没有随附 PPTX、Word、压缩包的转换服务（PDF 正常）。内容审核和 AI 功能缺省关闭，可以接你自己的服务。完整清单见 [`selfhost/docs/editions.md`](selfhost/docs/editions.md)。
 
-## What is in this repository
+## 仓库内容
 
-| Path | Contents |
+| 路径 | 内容 |
 |---|---|
-| [`selfhost/`](selfhost/README.md) | Docker Compose files, the `lp` operator tool (plan, apply, doctor, upgrade, rollback), reverse proxy examples |
-| [`selfhost/docs/`](selfhost/docs/README.md) | Administrator documentation: architecture, sizing, install, identity, configuration, backup and upgrade, maintenance, security, data portability, troubleshooting |
-| [`selfhost/terraform/aliyun/`](selfhost/terraform/aliyun/README.md) | Terraform module for Alibaba Cloud |
-| `cli/space-cli.mjs` | Command line: publish, pull, local preview, export, import, verify and open archives. One file, no dependencies |
-| [`docs/lpz-format.md`](docs/lpz-format.md) | The `.lpz` archive format |
-| [`docs/lpz-view.md`](docs/lpz-view.md) | Opening an archive without an account |
-| [`docs/local-runtime.md`](docs/local-runtime.md) | Local preview (`serve`) |
-| [`docs/oidc-login.md`](docs/oidc-login.md) | Single sign-on with OIDC |
-| `schema/` | JSON Schemas for the page contract and the archive |
+| [`selfhost/`](selfhost/README.md) | Docker Compose 文件、运维工具 `lp`（plan、apply、doctor、upgrade、rollback）、反向代理示例 |
+| [`selfhost/docs/`](selfhost/docs/README.md) | IT 管理员文档：架构、容量、安装、身份、配置、备份升级、日常维护、安全、数据搬迁、排障 |
+| [`selfhost/terraform/aliyun/`](selfhost/terraform/aliyun/README.md) | 阿里云 Terraform 模块 |
+| `cli/space-cli.mjs` | 命令行：发布、取回、本地预览、导出、导入、核对和打开归档。单文件，零依赖 |
+| [`docs/lpz-format.md`](docs/lpz-format.md) | `.lpz` 归档格式 |
+| [`docs/lpz-view.md`](docs/lpz-view.md) | 不用账号打开归档 |
+| [`docs/local-runtime.md`](docs/local-runtime.md) | 本地预览（`serve`） |
+| [`docs/oidc-login.md`](docs/oidc-login.md) | 用 OIDC 接企业账号登录 |
+| `schema/` | 页面契约与归档的 JSON Schema |
 
-Comments and documents mention files under `src/`, `scripts/` and `test/`. Those belong to the server and are not in this repository.
+注释和文档里提到的 `src/`、`scripts/`、`test/` 属于服务端，不在本仓库。
 
-## Hosted service
+## 托管版
 
-Do not want to run it yourself? The hosted service is at [getlivepage.com](https://getlivepage.com). It connects to coding agents over MCP and has a free plan.
+不想自己运行？托管版在 [getlivepage.com](https://getlivepage.com)，通过 MCP 接入各种 Coding Agent，有免费版。
 
-## Contributing
+## 参与贡献
 
-Issues and pull requests are welcome. This repository is exported from LivePage's internal repository, so an accepted pull request is applied there and appears here with the next export. [CONTRIBUTING.md](CONTRIBUTING.md) explains how that works and which files are generated.
+欢迎提 Issue 和 PR。本仓库从活页的内部仓库导出，所以被采纳的 PR 会先进内部仓库，再随下一次导出出现在这里。具体流程和哪些文件是生成的，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## Support
+## 支持
 
-Ask questions and report bugs in this repository's issues. Answers are best effort, with no committed response time. Please read [troubleshooting](selfhost/docs/troubleshooting.md) first and attach the output of `lp doctor --json`, with passwords, tokens and reader data removed.
+提问和报告问题请用本仓库的 Issues，尽力回答，不承诺响应时间。请先看[排障文档](selfhost/docs/troubleshooting.md)，并附上 `lp doctor --json` 的输出（先去掉口令、令牌和读者数据）。
 
-## Security
+## 安全
 
-Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue. Before exposing an instance to the internet, go through the [security checklist](selfhost/docs/security.md).
+漏洞请按 [SECURITY.md](SECURITY.md) 私下报告，不要发公开 Issue。把实例暴露到公网之前，请过一遍[安全核对清单](selfhost/docs/security.md)。
 
-## Licence
+## 许可
 
-Everything in this repository is licensed under the [Apache License 2.0](LICENSE). The LivePage server and its container image are not covered by it; they are distributed under their own terms. The licence does not grant rights to the LivePage or 活页 names and logos.
+本仓库的全部内容按 [Apache License 2.0](LICENSE) 授权。活页服务端及其容器镜像不在这个许可范围内，另有条款。该许可不授予 LivePage、活页的名称和标识的使用权。
