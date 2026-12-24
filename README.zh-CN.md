@@ -1,6 +1,29 @@
-# 活页 LivePage
+<p align="center">
+  <a href="https://getlivepage.com"><img src="assets/logo.svg" width="84" height="84" alt="活页 LivePage 标识"></a>
+</p>
 
-[English](README.md) | **简体中文**
+<h1 align="center">活页 LivePage</h1>
+
+<p align="center">
+  <b>给 AI Agent 用的发布按钮。</b><br>
+  公开的格式、零依赖的命令行、自托管套件。
+</p>
+
+<p align="center">
+  <a href="https://getlivepage.com">官网</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="selfhost/docs/README.md">管理员文档</a> ·
+  <a href="docs/lpz-format.md">归档格式</a> ·
+  <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2F422F" alt="许可：Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-A3BC89" alt="需要 Node.js 20 或以上">
+  <img src="https://img.shields.io/badge/CLI-zero%20dependencies-2F422F" alt="命令行零依赖">
+</p>
+
+---
 
 活页是给 AI Agent 用的发布按钮。Agent 做好的网页、报告、文档，经它变成一个固定链接，内容更新后链接不变；读者提交的表单、留言、表格数据也由它收回来。
 
@@ -106,6 +129,10 @@ node cli/space-cli.mjs push ./my-page --proposal <页面 id> --token <令牌> --
 | `schema/` | 页面契约与归档的 JSON Schema |
 
 注释和文档里提到的 `src/`、`scripts/`、`test/` 属于服务端，不在本仓库。
+
+## 托管版
+
+不想自己运行？托管版在 [getlivepage.com](https://getlivepage.com)，通过 MCP 接入各种 Coding Agent，有免费版。
 
 ## 参与贡献
 

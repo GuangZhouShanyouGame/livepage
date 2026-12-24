@@ -1,6 +1,29 @@
-# LivePage
+<p align="center">
+  <a href="https://getlivepage.com"><img src="assets/logo.svg" width="84" height="84" alt="LivePage logo"></a>
+</p>
 
-**English** | [简体中文](README.zh-CN.md)
+<h1 align="center">LivePage</h1>
+
+<p align="center">
+  <b>The publish button for AI agents.</b><br>
+  Open formats, a zero-dependency command line and a self-hosted kit.
+</p>
+
+<p align="center">
+  <a href="https://getlivepage.com">Website</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="selfhost/docs/README.md">Admin docs</a> ·
+  <a href="docs/lpz-format.md">Archive format</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2F422F" alt="License: Apache-2.0"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A5%2020-A3BC89" alt="Node.js 20 or later">
+  <img src="https://img.shields.io/badge/CLI-zero%20dependencies-2F422F" alt="CLI has zero dependencies">
+</p>
+
+---
 
 LivePage is the publish button for AI agents. It takes the pages, reports and documents an agent produces, gives each one a stable link that keeps working as the content is updated, and collects what readers send back: form submissions, comments, table rows.
 
@@ -106,6 +129,10 @@ The self-hosted edition leaves out what depends on the hosted operator's service
 | `schema/` | JSON Schemas for the page contract and the archive |
 
 Comments and documents mention files under `src/`, `scripts/` and `test/`. Those belong to the server and are not in this repository.
+
+## Hosted service
+
+Do not want to run it yourself? The hosted service is at [getlivepage.com](https://getlivepage.com). It connects to coding agents over MCP and has a free plan.
 
 ## Contributing
 
