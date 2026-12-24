@@ -1,0 +1,32 @@
+# Copy to terraform.tfvars and edit. terraform.tfvars is git-ignored: it may hold registry credentials and OIDC secrets.
+
+region   = "cn-hangzhou"
+zone_ids = ["cn-hangzhou-j", "cn-hangzhou-k"]
+
+# The LivePage image, in a registry the ECS instances can pull from (README: "镜像从哪来").
+# A digest (…/space@sha256:…) is better than a tag: the same bytes on every rebuild of the instance.
+image = "registry.example.com/livepage/space:REPLACE_ME"
+
+# ── First test without a domain: plain HTTP on http://<ALB DNS name> (API token / MCP only) ─────
+# Tokens travel in CLEARTEXT in this mode, so it must be switched on explicitly, for your own addresses only:
+# http_only_source_cidrs = ["203.0.113.7/32"] # the public address you connect from (your office / VPN egress)
+# deletion_protection    = false              # lets `terraform destroy` remove the test stack
+
+# ── Real use: your domain + certificates uploaded to Certificate Management Service ─────────────
+# entry_domain = "livepage.example.com"
+# content_base = "pages.example.com"
+# certificate_ids = [
+#   "11111111-cn-hangzhou", # livepage.example.com
+#   "22222222-cn-hangzhou", # *.pages.example.com
+# ]
+
+# ── Browser login through your identity provider (OIDC) ─────────────────────────────────────────
+# Three settings: OIDC_ISSUER, OIDC_CLIENT_ID and the client secret your identity provider generated
+# (key OIDC_CLIENT_SECRET, same map). Callback URL to register there: <entry address>/app/login/oidc/callback
+# extra_env = {
+#   OIDC_ISSUER    = "https://sso.example.com/realms/company"
+#   OIDC_CLIENT_ID = "livepage"
+# }
+
+# ── After the first account exists ──────────────────────────────────────────────────────────────
+# bootstrap_enabled = false

@@ -1,0 +1,57 @@
+#!/bin/bash
+# LivePage self-hosted (size M) - user data of an app instance. Rendered by Terraform, run once by
+# cloud-init at first boot. It only writes files and then hands over to /opt/livepage/provision.sh
+# (a plain script in this module's files/ directory), which does the work and can be run again by hand.
+#
+# Status: /var/lib/livepage/provision.status     Log: /var/log/livepage-init.log
+# The instance holds no application data: Terraform replaces it whenever this text changes.
+set -Eeuo pipefail
+umask 077
+
+install -d -m 0700 /etc/livepage /opt/livepage
+install -d -m 0755 /var/lib/livepage
+trap 'echo "failed $(date -u +%Y-%m-%dT%H:%M:%SZ) step=user-data" >/var/lib/livepage/provision.status' ERR
+
+# put <path> <mode>: decode base64 from stdin into <path>, replacing it in one step.
+put() {
+  base64 -d >"$1.tmp"
+  chmod "$2" "$1.tmp"
+  mv -f "$1.tmp" "$1"
+}
+
+# Container environment (contains secrets: root-only).
+put /etc/livepage/space.env 600 <<'LIVEPAGE_EOF'
+${env_b64}
+LIVEPAGE_EOF
+
+# Image reference and Docker bridge address: read by provision.sh and by the systemd unit.
+put /etc/livepage/provision.env 600 <<'LIVEPAGE_EOF'
+${provision_env_b64}
+LIVEPAGE_EOF
+
+%{ if registry_b64 != "" ~}
+# Private registry: three base64 lines (server, username, password), root-only.
+cat >/etc/livepage/registry.tmp <<'LIVEPAGE_EOF'
+${registry_b64}
+LIVEPAGE_EOF
+chmod 600 /etc/livepage/registry.tmp
+mv -f /etc/livepage/registry.tmp /etc/livepage/registry
+%{ else ~}
+rm -f /etc/livepage/registry
+%{ endif ~}
+
+put /opt/livepage/install-docker.sh 700 <<'LIVEPAGE_EOF'
+${install_docker_b64}
+LIVEPAGE_EOF
+put /opt/livepage/provision.sh 700 <<'LIVEPAGE_EOF'
+${provision_b64}
+LIVEPAGE_EOF
+put /usr/local/bin/livepage-bootstrap 700 <<'LIVEPAGE_EOF'
+${bootstrap_b64}
+LIVEPAGE_EOF
+put /etc/systemd/system/livepage.service 644 <<'LIVEPAGE_EOF'
+${service_b64}
+LIVEPAGE_EOF
+
+trap - ERR
+exec bash /opt/livepage/provision.sh

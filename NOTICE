@@ -1,0 +1,11 @@
+LivePage self-hosted kit (活页 LivePage 自托管)
+Copyright 2026 The LivePage authors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This repository contains the deployment files, command line tools, formats and
+documentation of LivePage. It does not contain the LivePage server or its
+container image; those are distributed under their own terms.
+
+The Apache License does not grant permission to use the LivePage or 活页 names
+and logos, except as needed to describe the origin of the work.

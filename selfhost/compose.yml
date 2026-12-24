@@ -1,0 +1,135 @@
+# 活页 LivePage · 自托管（一台机器，docker compose）
+#
+#   selfhost/init.sh                                         # 只做一次：生成随机口令，写进同目录的 .env
+#   docker compose -f selfhost/compose.yml up -d --build
+#
+# 三个常驻服务：space（与托管区同一份 Dockerfile 出的同一个镜像，只是 SPACE_REGION=self）、mysql:8.0、redis:7。
+# 三块具名卷：mysql-data（库）、objects（发布的文件，本机盘存储）、redis-data（限频计数、登录进行中的临时状态、缓存）。
+# 数据库迁移不用单独跑：space 每次启动先执行迁移（src/db/migrate.ts，有账本，跑过的不重跑），再开始监听。
+#
+# 每日汇总与过期文件清理也不用另配定时任务：space 自己每天跑一次（src/analytics/self-schedule.ts）。
+#
+# ★ 这份文件里**没有任何可用的缺省口令**。口令由 init.sh 随机生成、写进 .env；没有 .env 时 compose 当场报错，不会带着一把公开的口令起来。
+name: livepage
+
+# 这份文件刻意不用 YAML 锚点/别名（&x / <<: *x）：仓库的 lint 用 ruby 的 YAML.load_file 解析改到的 yml，
+# 新版 ruby 缺省不认别名，会判成「invalid YAML」。
+services:
+  # 一次性：把对象卷的属主改成 space 镜像里的运行用户（uid 1001）。新建的具名卷属主是 root，不改的话 space 写不进去。
+  # 借用 redis 的镜像（反正要拉，里面有 sh 和 chown），不必为这一条命令等 space 镜像构建完。
+  # 基础镜像都钉到确切的版本号（不跟着 mysql:8.0 / redis:7 这种会动的标签走）；升级 = 改这里的版本号。
+  objects-init:
+    image: redis:7.4.12-alpine
+    user: "0:0"
+    restart: "no"
+    command: ["sh", "-c", "mkdir -p /var/lib/livepage/objects && chown -R 1001:1001 /var/lib/livepage/objects"]
+    volumes:
+      - objects:/var/lib/livepage/objects
+
+  space:
+    image: livepage-space:selfhost
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: runner
+      additional_contexts:
+        agent-channel: ../../agent-channel
+      args:
+        # Node 基础镜像钉到确切的版本号（Dockerfile 的缺省是会动的 node:22-alpine，那是托管区构建用的）。
+        NODE_IMAGE: ${NODE_IMAGE:-node:22.24.0-alpine3.25}
+        # 构建时拉 npm 包的源。缺省是境内镜像；境外机器可以改成 https://registry.npmjs.org
+        NPM_MIRROR: ${NPM_MIRROR:-https://registry.npmmirror.com}
+        # 编译 TypeScript 要 2.5 GB 左右的堆；Node 在 8 GB 的机器上缺省只给 2 GB，不放宽会在构建时 OOM。
+        BUILD_NODE_OPTIONS: ${BUILD_NODE_OPTIONS:---max-old-space-size=4096}
+    restart: unless-stopped
+    depends_on:
+      objects-init:
+        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # 可选开关（账号密码登录、S3_*、MODERATION_BACKEND、AI_GATEWAY_* …）写在 space.env 里，原样传进容器；没有这个文件也能起。
+    # 刻意不把 .env 整份传进来：那里有 MySQL 的 root 口令，应用用不着。
+    env_file:
+      - path: space.env
+        required: false
+    environment:
+      SPACE_REGION: self
+      # 入口地址：控制台、MCP、上传都走它。缺省 http://localhost:8092 —— 只在这台机器上试用时成立
+      #   （浏览器把 localhost 当安全来源，不上 HTTPS 也留得住登录 cookie；换成别的名字就必须是 https://，见 README）。
+      SITE_URL: "${SITE_URL:-http://localhost:8092}"
+      # 内容域：给了它，每个工作区的页面就在 https://<工作区短名>.<CONTENT_BASE> 上，与入口域不同源（托管区的形态）。
+      #   它**只有 HTTPS 一种形态**（链接一律 https://），所以缺省留空：页面由入口域自己出（放在沙箱 iframe 里）。
+      #   上了证书和泛域名再打开这两项：CONTENT_BASE=pages.example.com、CONTENT_LINKS=1。
+      CONTENT_BASE: "${CONTENT_BASE-}"
+      CONTENT_LINKS: "${CONTENT_LINKS-}"
+      DATABASE_URL: "mysql://livepage:${MYSQL_PASSWORD:?没有 MYSQL_PASSWORD。先运行 selfhost/init.sh 生成 .env}@mysql:3306/livepage"
+      REDIS_URL: redis://redis:6379/0
+      # 登录会话与文件签名地址的密钥。没有缺省值：公开的口令 = 任何人都能伪造登录、读写任何一个已发布的文件。
+      #   （这几行口令类的值刻意不加引号：仓库的密钥扫描把「口令类的键 = 带引号的字面量」一律当成写死的口令。）
+      SESSION_SECRET: ${SESSION_SECRET:?没有 SESSION_SECRET。先运行 selfhost/init.sh 生成 .env}
+      # 建第一个账号用的口令（POST /internal/bootstrap，只在本机上调）。建完就把 .env 里这一行的值清空再 up -d：空 ⇒ 那条路由不存在。
+      BOOTSTRAP_TOKEN: "${BOOTSTRAP_TOKEN-}"
+      # 运营口（/internal/ops/*：看举报、下架、恢复，只在本机上调，README「处理举报」）。空 ⇒ 这一组路由不存在。
+      OPS_INTERNAL_TOKEN: "${OPS_INTERNAL_TOKEN-}"
+      # 前面那台反向代理连过来的地址（CIDR，逗号分隔）。只有它带来的 X-Real-IP / X-Forwarded-For 才算数；空 = 谁带的都不算（README「反向代理」）。
+      TRUSTED_PROXY_CIDRS: "${TRUSTED_PROXY_CIDRS-}"
+      # 企业账号登录（OIDC，docs/oidc-login.md）。三项必填配齐才出现登录按钮；没配 = 没有这个功能。
+      #   这几项写在 .env 里（不是 space.env：这里列出的变量以这里为准）。
+      OIDC_ISSUER: "${OIDC_ISSUER-}"
+      OIDC_CLIENT_ID: "${OIDC_CLIENT_ID-}"
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET-}
+      OIDC_SCOPES: "${OIDC_SCOPES-}"
+      OIDC_LABEL: "${OIDC_LABEL-}"
+      OIDC_ALLOWED_EMAIL_DOMAINS: "${OIDC_ALLOWED_EMAIL_DOMAINS-}"
+      OIDC_ALLOWED_GROUPS: "${OIDC_ALLOWED_GROUPS-}"
+      OIDC_GROUPS_CLAIM: "${OIDC_GROUPS_CLAIM-}"
+      STORAGE_FS_DIR: /var/lib/livepage/objects
+    volumes:
+      - objects:/var/lib/livepage/objects
+    ports:
+      # 缺省只绑本机回环。要给别的机器用：前面放你自己的反向代理（README.md「用自己的域名」），不要直接改成 0.0.0.0。
+      - "${LIVEPAGE_BIND:-127.0.0.1}:${LIVEPAGE_PORT:-8092}:8092"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8092/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  mysql:
+    image: mysql:8.0.46
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: livepage
+      MYSQL_USER: livepage
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?没有 MYSQL_PASSWORD。先运行 selfhost/init.sh 生成 .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?没有 MYSQL_ROOT_PASSWORD。先运行 selfhost/init.sh 生成 .env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 走 TCP（-h 127.0.0.1）：首次初始化期间的临时实例只听 socket，不会被误判成「已就绪」。
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ulivepage -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  mysql-data:
+  objects:
+  redis-data:

@@ -1,0 +1,484 @@
+{
+  "$id": "https://getlivepage.com/schema/lpz-page.v1.json",
+  "title": "LivePage archive page (.lpz pages/<id>/page.json)",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "livepage-archive/v1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "title": {
+      "type": "string"
+    },
+    "folder_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 40
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 40
+    },
+    "visibility": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "indexable": {
+      "type": "boolean"
+    },
+    "internal": {
+      "type": "boolean"
+    },
+    "self_only": {
+      "type": "boolean"
+    },
+    "allow_copy": {
+      "type": "boolean"
+    },
+    "suspended": {
+      "type": "boolean"
+    },
+    "page_style": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "poster_preset": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "notify_override": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reader_subscribe_off": {
+      "type": "boolean"
+    },
+    "share_card": {},
+    "reader_view": {},
+    "update_cadence": {},
+    "assistant": {},
+    "copied_from_proposal_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "current_version_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "data_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string"
+          },
+          "dir": {
+            "type": "string"
+          },
+          "files_included": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "status",
+          "dir",
+          "files_included"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "file": {
+            "type": "string"
+          },
+          "rows_file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "row_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "append_open": {
+            "type": "boolean"
+          },
+          "members_only": {
+            "type": "boolean"
+          },
+          "append_role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "append_review": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reader_rows": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "assign_col": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access_rules": {},
+          "member_import": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "expose": {},
+          "group_cols": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "identity_visibility": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "per_reader": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "vote_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form_schema": {},
+          "amount": {},
+          "table_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "column_meta": {},
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 40
+          },
+          "updated_at": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "file",
+          "rows_file",
+          "columns",
+          "revision",
+          "row_count",
+          "bytes",
+          "append_open",
+          "members_only",
+          "append_role",
+          "append_review",
+          "reader_rows",
+          "assign_col",
+          "access_rules",
+          "member_import",
+          "expose",
+          "group_cols",
+          "identity",
+          "identity_visibility",
+          "per_reader",
+          "vote_key",
+          "form_schema",
+          "amount",
+          "table_class",
+          "column_meta",
+          "created_by",
+          "updated_by",
+          "created_at",
+          "updated_at"
+        ],
+        "additionalProperties": {}
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "file",
+        "threads",
+        "events"
+      ],
+      "additionalProperties": {}
+    },
+    "reader_files": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "file",
+        "count"
+      ],
+      "additionalProperties": {}
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "workspace_id",
+    "title",
+    "folder_id",
+    "created_by",
+    "created_at",
+    "updated_at",
+    "visibility",
+    "indexable",
+    "internal",
+    "self_only",
+    "allow_copy",
+    "suspended",
+    "page_style",
+    "poster_preset",
+    "notify_override",
+    "reader_subscribe_off",
+    "share_card",
+    "reader_view",
+    "update_cadence",
+    "assistant",
+    "copied_from_proposal_id",
+    "paths",
+    "current_version_id",
+    "data_revision",
+    "versions",
+    "tables",
+    "feedback",
+    "reader_files"
+  ],
+  "additionalProperties": {}
+}

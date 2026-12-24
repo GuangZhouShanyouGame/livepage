@@ -1,0 +1,42 @@
+# 活页 LivePage 自托管 —— Caddy 反向代理示例（TLS 在这里做，活页自己不管证书）。
+# 把两个域名换成你的；Caddy 与活页在同一台机器上，活页的端口只绑回环（compose.yml 的缺省）。
+#
+# 这份配置做了四件活页要求的事（selfhost/README.md「反向代理」）：
+#   1. 原样透传 Host（Caddy 的缺省行为）—— 活页按 Host 区分入口域与各工作区的内容域；
+#   2. 外面打不到 /internal/（建账号口、运营口只在本机上直接调）；
+#   3. 把真实的对端地址交给活页。活页先看 X-Forwarded-For（取最右一段不是受信代理的地址）：Caddy 缺省会丢掉客户端自带的那一段、
+#      只留真实对端，不用配。X-Real-IP 是没有 X-Forwarded-For 时才用的：Caddy 缺省**不写**这个头，客户端自带的会被原样转进来，
+#      所以也覆写掉（header_up 那一行），不留一个客户端能填的值在请求上；
+#   4. 上传不设时限、请求体放到 2 GiB（与活页的 STORAGE_FS_MAX_PUT_BYTES 一致；改了那个这里一起改）。
+#
+# 另外要在活页的 .env 里写 TRUSTED_PROXY_CIDRS=<Caddy 连过来的地址>：活页只认这个地址带来的转发头。
+# 地址是什么：起来之后 `docker compose logs space | grep '\[proxy\]'`，日志里会说。
+
+(livepage) {
+	@internal path /internal /internal/*
+	respond @internal 404
+
+	request_body {
+		max_size 2GiB
+	}
+	reverse_proxy 127.0.0.1:8092 {
+		header_up X-Real-IP {remote_host}
+		# MCP 的流式响应：不缓冲
+		flush_interval -1
+	}
+}
+
+# 入口域：控制台、MCP、上传。证书由 Caddy 自动签发（HTTP 验证即可）。
+livepage.example.com {
+	import livepage
+}
+
+# 内容域：每个工作区的页面在 <工作区短名>.pages.example.com 上。
+# 泛域名证书只能用 DNS 验证签发：按你的 DNS 服务商装对应的 Caddy 插件并填好下面的 tls 块；
+# 或者换成你手里现成的泛域名证书：tls /path/to/fullchain.pem /path/to/privkey.pem
+*.pages.example.com {
+	# tls {
+	# 	dns <服务商> <凭据>
+	# }
+	import livepage
+}

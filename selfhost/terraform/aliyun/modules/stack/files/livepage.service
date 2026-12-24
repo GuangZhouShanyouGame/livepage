@@ -1,0 +1,30 @@
+[Unit]
+Description=LivePage (self-hosted) app container
+After=docker.service network-online.target
+Requires=docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+TimeoutStopSec=60
+# LIVEPAGE_IMAGE: the image reference deployed on this instance.
+EnvironmentFile=/etc/livepage/provision.env
+ExecStartPre=-/usr/bin/docker rm -f livepage
+# Containers get no route to the instance metadata service (100.100.100.200): the instance user data
+# holds the container environment, and nothing in the container needs metadata. Docker recreates its
+# chains when it starts, so the rule is checked on every start of this unit.
+ExecStartPre=/bin/sh -c 'iptables -w -C DOCKER-USER -d 100.100.100.200/32 -j DROP 2>/dev/null || iptables -w -I DOCKER-USER -d 100.100.100.200/32 -j DROP'
+# --pull never: the image is pulled once, at deploy time, by /opt/livepage/provision.sh. A restart after
+# a crash or a reboot runs that same image; it never upgrades (and never runs migrations) on its own.
+ExecStart=/usr/bin/docker run --rm --name livepage --pull never \
+  --env-file /etc/livepage/space.env \
+  --publish 8092:8092 \
+  --log-opt max-size=50m --log-opt max-file=5 \
+  ${LIVEPAGE_IMAGE}
+ExecStop=/usr/bin/docker stop -t 30 livepage
+
+[Install]
+WantedBy=multi-user.target

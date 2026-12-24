@@ -1,0 +1,9 @@
+# Local Terraform working files. State and tfvars hold secrets: never commit them.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+# Created when running the offline module tests (terraform init inside modules/stack); roots keep theirs.
+modules/*/.terraform.lock.hcl
