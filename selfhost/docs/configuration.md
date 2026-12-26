@@ -96,6 +96,7 @@
 | `SPACE_ARCHIVE_EXPORT_WORKSPACES` | `space.env` | 空 = 关 | 哪些工作区可以导出，`*` = 全部。由 `lp` 新建的 `space.env` 里是 `*` |
 | `SPACE_ARCHIVE_EXPORT_MAX_PER_PROCESS` | `space.env` | `1` | 每个进程同时导几份，每份约多用 200 MiB 内存 |
 | `SPACE_ARCHIVE_EXPORT_MAX_CONCURRENT` | `space.env` | `2` | 共用一个 Redis 的所有进程合计几份 |
+| `SPACE_ARCHIVE_EXPORT_DAILY_BYTES` | `space.env` | `0` = 不限 | 每个工作区每天（UTC）最多导出多少字节的归档，写不带单位的字节数。当天的第一份不管多大都放行 |
 
 ## 审核、AI、用量
 

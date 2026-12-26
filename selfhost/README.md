@@ -456,6 +456,7 @@ root 的口令同理：`ALTER USER 'root'@'localhost' IDENTIFIED BY '…'; ALTER
 | `SPACE_HOLD_EXPIRE` | `on` | `off` = 待你确认的版本满 72 小时也不自动收进版本记录 |
 | `SELF_MAINTENANCE_HEAP_MB` | 空 | 每日清理那个子进程自己的内存堆上限（MB，≥ 64）；空 = 与 `space` 进程相同 |
 | `SPACE_ARCHIVE_EXPORT_MAX_PER_PROCESS` / `SPACE_ARCHIVE_EXPORT_MAX_CONCURRENT` | `1` / `2` | 同时导出几份归档（不管是哪个工作区）：每个 `space` 进程几份 / 共用同一个 Redis 的所有进程合计几份。超过的那一次回 429（`archive_at_capacity`），命令行会自己排队等（缺省最多等 60 分钟，`--capacity-wait <秒>` 可改）。导出一份约多占 200 MiB 内存，机器内存宽裕再调大；只有一个进程时实际生效的是两者里小的那个 |
+| `SPACE_ARCHIVE_EXPORT_DAILY_BYTES` | `0` | 每个工作区每天（UTC 自然日）最多导出多少字节的归档，按每一份开导时的预估大小累计。`0` = 不限（自托管的缺省：出流量是你自己付的）；想限就写一个不带单位的字节数（`21474836480` = 20 GiB）。当天的第一份不管多大都放行；超过的那一次回 429（`archive_daily_limit`），命令行不重试，说清什么时候重置后停下。需要 Redis，没有 Redis 时这一项不生效 |
 | `SPACE_WECHAT` / `SPACE_PAY_ENABLED` / `SMS_BASE` / `SPACE_EDGE_PURGE` / `AI_GATEWAY_BASE`+`AI_GATEWAY_KEY` | 关 | 微信、支付、短信、CDN 刷新、AI 功能，自托管缺省都不挂载 |
 
 ### 用阿里云 OSS 存文件

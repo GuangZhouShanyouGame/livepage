@@ -21,7 +21,8 @@
 //    只有工作区负责人能导；口令、令牌、读者的微信身份不进归档。--versions current = 每页只带当前生效版；--dry-run = 只看会带多少、不下载。
 //    下载完会逐个文件核对 sha256，对不上不留文件。格式见 <base>/schema/lpz-manifest.v1.json 与仓库 docs/lpz-format.md；功能按工作区开放，没开放时会直接说。
 //    整个工作区一份归档装不下时自动分几份：<名字>.part01.lpz、<名字>.part02.lpz … 每一份都是完整的归档；断了按提示加 --after <id> 接着导。
-//    服务端同时在导的归档到了上限（429 archive_at_capacity）⇒ 排队等名额，缺省最多等 60 分钟：--capacity-wait <秒> 或环境变量 SPACE_EXPORT_CAPACITY_WAIT_S 可改，0 = 不等。）
+//    服务端同时在导的归档到了上限（429 archive_at_capacity）⇒ 排队等名额，缺省最多等 60 分钟：--capacity-wait <秒> 或环境变量 SPACE_EXPORT_CAPACITY_WAIT_S 可改，0 = 不等。
+//    这个工作区今天导出的归档到了每日额度（429 archive_daily_limit）⇒ 不等也不重试，照服务端说的重置时间停下，退出码 2；已经写好的几份留着。）
 //   node space-cli.mjs import  <file.lpz | 目录> [更多 .lpz …] [--dry-run] [--overwrite] [--private] [--json]
 //   （给几份或给一个目录 = 一份接一份地导：分份导出的整个工作区就这样一条命令导完。）
 //   （导入归档 .lpz 到令牌所在的工作区 —— 只在**自建的活页实例**上开放（导入的内容不再过内容审核），要用工作区负责人自己的令牌。
@@ -727,10 +728,16 @@ const validateSubmission = (schema, amount, input) => {
                 row[f.key] = s;
                 break;
             }
+            case "audio":
+            case "video":
             case "image": {
                 const arr = Array.isArray(v) ? v : typeof v === "string" ? v.split(IMAGE_SEP) : null;
                 const ids = arr ? [...new Set(arr.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean))] : [];
-                const max = f.max ?? 1;
+                const max = f.type === "image" ? f.max ?? 1 : 1;
+                if (f.type !== "image" && (!arr || ids.length > 1 || ids.some((x) => !FILE_ID.test(x)))) {
+                    issues.push(issue("field_media", message("「{label}」的文件没有传上来，请重新上传", { label: f.label }), message("字段 {key} 传上传口回的 file_id（一格一个）", { key: f.key })));
+                    break;
+                }
                 if (!arr || ids.some((x) => !FILE_ID.test(x))) {
                     issues.push(issue("field_image", message("「{label}」的图片没有传上来，请重新选图", { label: f.label }), message("字段 {key} 传上传口回的图片 id 数组", { key: f.key })));
                     break;
@@ -1507,6 +1514,8 @@ const LOCAL_CAN_SEE_FILE = function canSeeFile(file, table, row, viewer) {
     if (table.readerRows === "own" || table.readerRows === "assigned" || viewer.ruleReadable === false)
         return false;
     const f = table.formSchema?.fields.find((x) => x.key === file.fieldKey);
+    if (file.kind === "audio" || file.kind === "video")
+        return f?.type === file.kind && f.visibility === "all" && row.status === "approved" && (file.status === "ok" || (file.status === "blocked" && !!row.decided));
     return f?.type === "image" && f.visibility === "all" && row.status === "approved";
 };
 const LOCAL_PDFJS_FILES = { cmaps: "78-EUC-H 78-EUC-V 78-H 78-RKSJ-H 78-RKSJ-V 78-V 78ms-RKSJ-H 78ms-RKSJ-V 83pv-RKSJ-H 90ms-RKSJ-H 90ms-RKSJ-V 90msp-RKSJ-H 90msp-RKSJ-V 90pv-RKSJ-H 90pv-RKSJ-V Add-H Add-RKSJ-H Add-RKSJ-V Add-V Adobe-CNS1-0 Adobe-CNS1-1 Adobe-CNS1-2 Adobe-CNS1-3 Adobe-CNS1-4 Adobe-CNS1-5 Adobe-CNS1-6 Adobe-CNS1-UCS2 Adobe-GB1-0 Adobe-GB1-1 Adobe-GB1-2 Adobe-GB1-3 Adobe-GB1-4 Adobe-GB1-5 Adobe-GB1-UCS2 Adobe-Japan1-0 Adobe-Japan1-1 Adobe-Japan1-2 Adobe-Japan1-3 Adobe-Japan1-4 Adobe-Japan1-5 Adobe-Japan1-6 Adobe-Japan1-UCS2 Adobe-Korea1-0 Adobe-Korea1-1 Adobe-Korea1-2 Adobe-Korea1-UCS2 B5-H B5-V B5pc-H B5pc-V CNS-EUC-H CNS-EUC-V CNS1-H CNS1-V CNS2-H CNS2-V ETHK-B5-H ETHK-B5-V ETen-B5-H ETen-B5-V ETenms-B5-H ETenms-B5-V EUC-H EUC-V Ext-H Ext-RKSJ-H Ext-RKSJ-V Ext-V GB-EUC-H GB-EUC-V GB-H GB-V GBK-EUC-H GBK-EUC-V GBK2K-H GBK2K-V GBKp-EUC-H GBKp-EUC-V GBT-EUC-H GBT-EUC-V GBT-H GBT-V GBTpc-EUC-H GBTpc-EUC-V GBpc-EUC-H GBpc-EUC-V H HKdla-B5-H HKdla-B5-V HKdlb-B5-H HKdlb-B5-V HKgccs-B5-H HKgccs-B5-V HKm314-B5-H HKm314-B5-V HKm471-B5-H HKm471-B5-V HKscs-B5-H HKscs-B5-V Hankaku Hiragana KSC-EUC-H KSC-EUC-V KSC-H KSC-Johab-H KSC-Johab-V KSC-V KSCms-UHC-H KSCms-UHC-HW-H KSCms-UHC-HW-V KSCms-UHC-V KSCpc-EUC-H KSCpc-EUC-V Katakana NWP-H NWP-V RKSJ-H RKSJ-V Roman UniCNS-UCS2-H UniCNS-UCS2-V UniCNS-UTF16-H UniCNS-UTF16-V UniCNS-UTF32-H UniCNS-UTF32-V UniCNS-UTF8-H UniCNS-UTF8-V UniGB-UCS2-H UniGB-UCS2-V UniGB-UTF16-H UniGB-UTF16-V UniGB-UTF32-H UniGB-UTF32-V UniGB-UTF8-H UniGB-UTF8-V UniJIS-UCS2-H UniJIS-UCS2-HW-H UniJIS-UCS2-HW-V UniJIS-UCS2-V UniJIS-UTF16-H UniJIS-UTF16-V UniJIS-UTF32-H UniJIS-UTF32-V UniJIS-UTF8-H UniJIS-UTF8-V UniJIS2004-UTF16-H UniJIS2004-UTF16-V UniJIS2004-UTF32-H UniJIS2004-UTF32-V UniJIS2004-UTF8-H UniJIS2004-UTF8-V UniJISPro-UCS2-HW-V UniJISPro-UCS2-V UniJISPro-UTF8-V UniJISX0213-UTF32-H UniJISX0213-UTF32-V UniJISX02132004-UTF32-H UniJISX02132004-UTF32-V UniKS-UCS2-H UniKS-UCS2-V UniKS-UTF16-H UniKS-UTF16-V UniKS-UTF32-H UniKS-UTF32-V UniKS-UTF8-H UniKS-UTF8-V V WP-Symbol".split(" ").map((n) => `${n}.bcmap`), standard_fonts: ["FoxitDingbats.pfb","FoxitFixed.pfb","FoxitFixedBold.pfb","FoxitFixedBoldItalic.pfb","FoxitFixedItalic.pfb","FoxitSerif.pfb","FoxitSerifBold.pfb","FoxitSerifBoldItalic.pfb","FoxitSerifItalic.pfb","FoxitSymbol.pfb","LiberationSans-Bold.ttf","LiberationSans-BoldItalic.ttf","LiberationSans-Italic.ttf","LiberationSans-Regular.ttf"] };
@@ -5233,12 +5242,14 @@ if (isMain && cmd === "push") {
     await new Promise((res) => setTimeout(res, wait * 1000));
     return true;
   };
-  // 要一份。429 分两种：
+  // 要一份。429 分三种：
   //   · 一分钟里要得太多（archive_rate_limited）/ 这个工作区正有一份在导（archive_busy）⇒ 按服务端 Retry-After 说的秒数等了再要，最多等 8 回。
   //   · 服务端同时在导的归档到了上限（archive_at_capacity，detail.scope 是 process 还是 instance 都一样）⇒ **排队等名额**，不算进那 8 回：
   //     这不是这一次请求有什么不对，是别的导出还在下载（一份最长 60 分钟），等 8 回（约 4 分钟）就停的话，分份导出导到一半会因为
   //     下一份拿不到名额而断掉。每回按 Retry-After 加一点随机量等（exportCapacityWaitMs），等到名额、或者这一份总共等满 capBudgetMs 为止。
   //     等的时候隔几回说一句，让人（和 Agent）看得出是在排队、不是卡死。服务端不替一次分份导出把名额从头占到尾 —— 每一份各拿各的。
+  //   · 这个工作区今天导出的归档到了每日额度（archive_daily_limit）⇒ **不等、不重试**：要等到下一个 UTC 0 点，Retry-After 是几个小时，
+  //     隔一会儿再问只会得到同一个回答。原样交回去，由下面照服务端的话说清并以退出码 2 停下（已经写好的几份留着，明天加 --after 接着导）。
   // `soft`：连不上时不直接退出，回 null（错误放在 soft.error 上）：收尾时那一次核对要不到就算了；要一份归档时由调用方决定再试不再试。
   const span = (ms) => (ms < 120_000 ? `${Math.max(1, Math.round(ms / 1000))} 秒` : `${Math.round(ms / 60_000)} 分钟`);
   const ask = async (query, { soft = null } = {}) => {
@@ -5252,6 +5263,7 @@ if (isMain && cmd === "push") {
       }
       // 只看一眼是哪一种：用副本读，原响应的正文留给调用方。
       const e = (await r.clone().json().catch(() => ({}))).error || {};
+      if (e.code === "archive_daily_limit") return r;
       if (e.code !== "archive_at_capacity") {
         if (++others > 8) return r;
         const wait = Math.min(120, Math.max(1, Number(r.headers.get("retry-after")) || 30));
